@@ -11,75 +11,69 @@ local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
 local Camera = Workspace.CurrentCamera
 
--- 1. Custom Branded Opening Splash
-local SplashGui = Instance.new("ScreenGui")
-SplashGui.Name = "SokhaSplash"
-SplashGui.DisplayOrder = 999
-SplashGui.ResetOnSpawn = false
-SplashGui.Parent = CoreGui
+-- 1. Safe Custom Opening Splash (supports gethui, CoreGui, or PlayerGui)
+pcall(function()
+    local guiParent = (gethui and gethui()) or CoreGui or LocalPlayer:WaitForChild("PlayerGui")
+    local SplashGui = Instance.new("ScreenGui")
+    SplashGui.Name = "SokhaSplash"
+    SplashGui.DisplayOrder = 999
+    SplashGui.ResetOnSpawn = false
+    SplashGui.Parent = guiParent
 
-local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 350, 0, 115)
-Frame.Position = UDim2.new(0.5, -175, 0.5, -57)
-Frame.BackgroundColor3 = Color3.fromRGB(16, 14, 24)
-Frame.BorderSizePixel = 0
-Frame.Parent = SplashGui
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(0, 340, 0, 110)
+    Frame.Position = UDim2.new(0.5, -170, 0.5, -55)
+    Frame.BackgroundColor3 = Color3.fromRGB(16, 14, 24)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = SplashGui
 
-local Corner = Instance.new("UICorner")
-Corner.CornerRadius = UDim.new(0, 12)
-Corner.Parent = Frame
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 12)
+    Corner.Parent = Frame
 
-local Stroke = Instance.new("UIStroke")
-Stroke.Color = Color3.fromRGB(170, 85, 255)
-Stroke.Thickness = 2
-Stroke.Parent = Frame
+    local Stroke = Instance.new("UIStroke")
+    Stroke.Color = Color3.fromRGB(170, 85, 255)
+    Stroke.Thickness = 2
+    Stroke.Parent = Frame
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0.58, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "SOKHAAUFF PVP"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.Font = Enum.Font.GothamBlack
-Title.TextSize = 25
-Title.Parent = Frame
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, 0, 0.58, 0)
+    Title.BackgroundTransparency = 1
+    Title.Text = "SOKHAAUFF PVP"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.Font = Enum.Font.GothamBlack
+    Title.TextSize = 24
+    Title.Parent = Frame
 
-local Sub = Instance.new("TextLabel")
-Sub.Size = UDim2.new(1, 0, 0.35, 0)
-Sub.Position = UDim2.new(0, 0, 0.56, 0)
-Sub.BackgroundTransparency = 1
-Sub.Text = "Initializing Combat & Combo Engine..."
-Sub.TextColor3 = Color3.fromRGB(170, 85, 255)
-Sub.Font = Enum.Font.GothamMedium
-Sub.TextSize = 14
-Sub.Parent = Frame
+    local Sub = Instance.new("TextLabel")
+    Sub.Size = UDim2.new(1, 0, 0.35, 0)
+    Sub.Position = UDim2.new(0, 0, 0.56, 0)
+    Sub.BackgroundTransparency = 1
+    Sub.Text = "Loading Combat & Combo Engine..."
+    Sub.TextColor3 = Color3.fromRGB(170, 85, 255)
+    Sub.Font = Enum.Font.GothamMedium
+    Sub.TextSize = 14
+    Sub.Parent = Frame
 
-task.delay(2.0, function()
-    TweenService:Create(Frame, TweenInfo.new(0.4), {BackgroundTransparency = 1}):Play()
-    TweenService:Create(Stroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
-    TweenService:Create(Title, TweenInfo.new(0.4), {TextTransparency = 1}):Play()
-    TweenService:Create(Sub, TweenInfo.new(0.4), {TextTransparency = 1}):Play()
-    task.wait(0.45)
-    SplashGui:Destroy()
+    task.delay(2.0, function()
+        TweenService:Create(Frame, TweenInfo.new(0.4), {BackgroundTransparency = 1}):Play()
+        TweenService:Create(Stroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
+        TweenService:Create(Title, TweenInfo.new(0.4), {TextTransparency = 1}):Play()
+        TweenService:Create(Sub, TweenInfo.new(0.4), {TextTransparency = 1}):Play()
+        task.wait(0.45)
+        SplashGui:Destroy()
+    end)
 end)
 
--- 2. Fetch UI Source & Rebrand Opening Watermark Dynamically
-getgenv().DISABLE_RAYFIELD_REQUESTS = true -- Optional: stops telemetry requests
-local rawUI = game:HttpGet("https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/main/source.lua")
-
--- Replace visible "Rayfield" intro/interface labels with "sokhaauff" without breaking internal variables
-rawUI = rawUI:gsub('"Rayfield Interface Suite"', '"sokhaauff PvP Suite"')
-rawUI = rawUI:gsub('"Rayfield"', '"sokhaauff"')
-rawUI = rawUI:gsub("'Rayfield'", "'sokhaauff'")
-
-local Rayfield = loadstring(rawUI)()
+-- 2. Load Rayfield Cleanly (No broken string replacement)
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
 -- 3. State Configuration
 local Config = {
-    -- Aim & Lock
     AimLock = false,
     AimbotHardSnap = false,
     SilentAim = false,
-    LockMode = "Selected Player", -- "Selected Player" or "FOV Closest"
+    LockMode = "Selected Player",
     SelectedPlayerName = "None",
     TargetPart = "HumanoidRootPart",
     Prediction = 0.145,
@@ -90,24 +84,20 @@ local Config = {
     ShowFOV = true,
     FOVColor = Color3.fromRGB(170, 85, 255),
 
-    -- Combo Setter
     ComboPreset = "Sanguine + Gravity Blade + Fruit",
     CustomComboString = "3:Z:0.45, 3:X:0.4, 1:Z:0.35, 1:C:0.4, 1:X:0.25",
     ComboHotkey = Enum.KeyCode.V,
     ComboRunning = false,
     AutoDashInCombo = true,
 
-    -- Combat Automation
     AutoKen = false,
     AutoV3 = false,
     AutoV4 = false,
 
-    -- Visuals
     ESP = false,
     ShowHealthDist = true,
     TargetTracer = true,
 
-    -- Mobility & Survival
     WalkSpeedEnabled = false,
     WalkSpeedValue = 38,
     JumpPowerEnabled = false,
@@ -144,21 +134,24 @@ local Window = Rayfield:CreateWindow({
     }
 })
 
--- Drawing API Elements
-local FOVCircle = Drawing.new("Circle")
-FOVCircle.Thickness = 1.8
-FOVCircle.NumSides = 64
-FOVCircle.Radius = Config.FOVRadius
-FOVCircle.Filled = false
-FOVCircle.Visible = false
-FOVCircle.Color = Config.FOVColor
-FOVCircle.Transparency = 0.85
+-- Safe Drawing API Setup (won't crash if executor lacks Drawing)
+local FOVCircle, TracerLine
+pcall(function()
+    FOVCircle = Drawing.new("Circle")
+    FOVCircle.Thickness = 1.8
+    FOVCircle.NumSides = 64
+    FOVCircle.Radius = Config.FOVRadius
+    FOVCircle.Filled = false
+    FOVCircle.Visible = false
+    FOVCircle.Color = Config.FOVColor
+    FOVCircle.Transparency = 0.85
 
-local TracerLine = Drawing.new("Line")
-TracerLine.Thickness = 1.8
-TracerLine.Color = Color3.fromRGB(255, 70, 120)
-TracerLine.Transparency = 0.85
-TracerLine.Visible = false
+    TracerLine = Drawing.new("Line")
+    TracerLine.Thickness = 1.8
+    TracerLine.Color = Color3.fromRGB(255, 70, 120)
+    TracerLine.Transparency = 0.85
+    TracerLine.Visible = false
+end)
 
 -- Helper: Player List Builder
 local function GetPlayerNames()
@@ -228,22 +221,26 @@ local function ResolveTarget()
     end
 end
 
--- Silent Aim Hook
-local oldIndex
-oldIndex = hookmetamethod(game, "__index", function(self, key)
-    if not checkcaller() and Config.SilentAim and self == Mouse then
-        local target = LockedTarget or ResolveTarget()
-        if target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
-            local part = target.Character[Config.TargetPart]
-            local predictedPos = part.Position + (part.AssemblyLinearVelocity * Config.Prediction)
-            if key == "Hit" then
-                return CFrame.new(predictedPos)
-            elseif key == "Target" then
-                return part
+-- Safe Silent Aim Hook (won't crash if executor lacks hookmetamethod)
+pcall(function()
+    if hookmetamethod then
+        local oldIndex
+        oldIndex = hookmetamethod(game, "__index", function(self, key)
+            if not checkcaller() and Config.SilentAim and self == Mouse then
+                local target = LockedTarget or ResolveTarget()
+                if target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
+                    local part = target.Character[Config.TargetPart]
+                    local predictedPos = part.Position + (part.AssemblyLinearVelocity * Config.Prediction)
+                    if key == "Hit" then
+                        return CFrame.new(predictedPos)
+                    elseif key == "Target" then
+                        return part
+                    end
+                end
             end
-        end
+            return oldIndex(self, key)
+        end)
     end
-    return oldIndex(self, key)
 end)
 
 -- Helper: Equip Tool by Hotbar Slot
@@ -470,7 +467,7 @@ AimTab:CreateToggle({
     Flag = "ShowFOVToggle",
     Callback = function(Value)
         Config.ShowFOV = Value
-        FOVCircle.Visible = Value
+        if FOVCircle then FOVCircle.Visible = Value end
     end,
 })
 
@@ -482,7 +479,7 @@ AimTab:CreateSlider({
     Flag = "FOVRadiusSlider",
     Callback = function(Value)
         Config.FOVRadius = Value
-        FOVCircle.Radius = Value
+        if FOVCircle then FOVCircle.Radius = Value end
     end,
 })
 
@@ -638,9 +635,6 @@ local function UpdateESP()
                 if isSelected then
                     hl.FillColor = Color3.fromRGB(255, 60, 90)
                     hl.OutlineColor = Color3.fromRGB(255, 220, 80)
-                else
-                    hl.FillColor = Color3.fromRGB(170, 85, 255)
-                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
                                     end
 
                 local head = char:FindFirstChild("Head")
@@ -696,7 +690,7 @@ VisualsTab:CreateToggle({
     Flag = "TracerToggle",
     Callback = function(Value)
         Config.TargetTracer = Value
-        if not Value then TracerLine.Visible = false end
+        if not Value and TracerLine then TracerLine.Visible = false end
     end,
 })
 
@@ -794,23 +788,27 @@ end)
 -- Main Render Loop
 RunService.RenderStepped:Connect(function()
     local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
-    FOVCircle.Position = screenCenter
-    FOVCircle.Visible = Config.ShowFOV and (Config.LockMode == "FOV Closest")
+    if FOVCircle then
+        FOVCircle.Position = screenCenter
+        FOVCircle.Visible = Config.ShowFOV and (Config.LockMode == "FOV Closest")
+    end
 
     local target = ResolveTarget()
     LockedTarget = target
 
-    if Config.TargetTracer and target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
-        local pos, onScreen = Camera:WorldToViewportPoint(target.Character[Config.TargetPart].Position)
-        if onScreen then
-            TracerLine.From = screenCenter
-            TracerLine.To = Vector2.new(pos.X, pos.Y)
-            TracerLine.Visible = true
+    if TracerLine then
+        if Config.TargetTracer and target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
+            local pos, onScreen = Camera:WorldToViewportPoint(target.Character[Config.TargetPart].Position)
+            if onScreen then
+                TracerLine.From = screenCenter
+                TracerLine.To = Vector2.new(pos.X, pos.Y)
+                TracerLine.Visible = true
+            else
+                TracerLine.Visible = false
+            end
         else
             TracerLine.Visible = false
         end
-    else
-        TracerLine.Visible = false
     end
 
     if (Config.AimLock or Config.AimbotHardSnap) and target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
@@ -887,5 +885,3 @@ Rayfield:Notify({
     Duration = 4,
     Image = 4483362458,
 })
-
-            
